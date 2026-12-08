@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["collatz","is_armstrong_number"]};
+window.SIDEBAR_ITEMS = {"fn":["collatz_steps","is_armstrong_number"]};

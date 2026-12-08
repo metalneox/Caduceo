@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["fun","number_theory"]};
+window.SIDEBAR_ITEMS = {"mod":["number_theory"]};
