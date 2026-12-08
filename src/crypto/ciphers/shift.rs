@@ -1,12 +1,12 @@
-//! Cifrario di Cesare e ROT13.
+//! Caesar cipher and ROT13.
 
 use super::support::shifted_letter;
 
-/// Applica un cifrario di Cesare con un numero arbitrario di posizioni.
+/// Applies a Caesar cipher with an arbitrary number of positions.
 ///
-/// Le lettere vengono spostate in avanti di `shift` posizioni (o indietro, se
-/// negativo) senza uscire dall'alfabeto; il caso e i caratteri non alfabetici
-/// vengono preservati.
+/// Letters are shifted forward by `shift` positions (or backwards, if
+/// negative) without leaving the alphabet; case and non-alphabetic characters
+/// are preserved.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::caesar_with_shift;
@@ -20,10 +20,10 @@ pub fn caesar_with_shift(text: &str, shift: i32) -> String {
         .collect()
 }
 
-/// Cifrario di Cesare classico (spostamento di 3 posizioni).
+/// Classic Caesar cipher (a shift of 3 positions).
 ///
-/// Per maggiori informazioni vedi
-/// [Caesar cipher](https://it.wikipedia.org/wiki/Cifrario_di_Cesare).
+/// See the [Caesar cipher](https://en.wikipedia.org/wiki/Caesar_cipher) for
+/// more information.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::caesar;
@@ -34,16 +34,16 @@ pub fn caesar(text: &str) -> String {
     caesar_with_shift(text, 3)
 }
 
-/// Cifrario di Cesare: alias storico di [`caesar`].
-#[deprecated(since = "0.2.0", note = "usa `caesar` al suo posto")]
+/// Caesar cipher: historical alias of [`caesar`].
+#[deprecated(since = "0.2.0", note = "use `caesar` instead")]
 pub fn cesar(text: &str) -> String {
     caesar(text)
 }
 
-/// ROT13: sposta ogni lettera di 13 posizioni.
+/// ROT13: shifts every letter by 13 positions.
 ///
-/// Poiché 13 è la metà di 26, la stessa funzione cifra e decifra.
-/// Vedi [ROT13](https://it.wikipedia.org/wiki/ROT13).
+/// Because 13 is half of 26, the same function both encrypts and decrypts.
+/// See [ROT13](https://en.wikipedia.org/wiki/ROT13).
 ///
 /// ```
 /// use caduceo::crypto::ciphers::rot13;

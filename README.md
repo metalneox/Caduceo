@@ -8,8 +8,6 @@
 > A tiny, dependency-free Rust library of classical ciphers and math curiosities,
 > written for fun and to learn the language.
 
-**Read this in:** [Italiano](README.it.md) · English
-
 ![Caduceus](Caduceus.jpg)
 
 The [caduceus](https://en.wikipedia.org/wiki/Caduceus) is the winged staff with

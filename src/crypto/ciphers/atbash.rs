@@ -1,17 +1,17 @@
-//! Cifrari Atbash e Carbonaro, basati sulla sostituzione dell'alfabeto.
+//! Atbash and Carbonaro ciphers, based on alphabet substitution.
 
 use super::support::substitute;
 
-/// Alfabeto italiano di 21 lettere usato da Atbash e Carbonaro.
+/// The 21-letter Italian alphabet used by Atbash and Carbonaro.
 const ALPHABET: &str = "abcdefghilmnopqrstuvz";
 
-/// Alfabeto cifrato del cifrario Carbonaro.
+/// The cipher alphabet of the Carbonaro cipher.
 const CARBONARO_ALPHABET: &str = "opgtivchernmabqlzdufs";
 
-/// Cifrario Atbash: sostituisce ogni lettera con la corrispondente
-/// nell'alfabeto invertito.
+/// Atbash cipher: replaces every letter with the corresponding one in the
+/// reversed alphabet.
 ///
-/// Vedi [Atbash](https://it.wikipedia.org/wiki/Atbash).
+/// See [Atbash](https://en.wikipedia.org/wiki/Atbash).
 ///
 /// ```
 /// use caduceo::crypto::ciphers::atbash;
@@ -23,9 +23,9 @@ pub fn atbash(text: &str) -> String {
     substitute(text, ALPHABET, &reversed)
 }
 
-/// Cifrario Carbonaro, usato dai Carbonari nell'Ottocento.
+/// Carbonaro cipher, used by the Carbonari in the 19th century.
 ///
-/// Vedi [Carbonari](https://it.wikipedia.org/wiki/Carbonari).
+/// See [Carbonari](https://en.wikipedia.org/wiki/Carbonari).
 ///
 /// ```
 /// use caduceo::crypto::ciphers::carbonaro;

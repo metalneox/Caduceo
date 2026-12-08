@@ -1,10 +1,10 @@
-//! Piccole utilità per le stringhe.
+//! Small string utilities.
 
 pub mod string_manipulation;
 
-#[deprecated(since = "0.2.0", note = "usa `string_manipulation` al suo posto")]
+#[deprecated(since = "0.2.0", note = "use `string_manipulation` instead")]
 pub mod string_manipolation {
-    //! Alias deprecato di [`super::string_manipulation`].
+    //! Deprecated alias of [`super::string_manipulation`].
 
     pub use super::string_manipulation::*;
 }

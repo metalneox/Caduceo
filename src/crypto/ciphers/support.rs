@@ -1,9 +1,9 @@
-//! Funzioni condivise dai cifrari (non fanno parte dell'API pubblica).
+//! Functions shared by the ciphers (not part of the public API).
 
-/// Restituisce la posizione di una lettera ASCII nell'alfabeto (`0..26`).
+/// Returns the position of an ASCII letter in the alphabet (`0..26`).
 ///
-/// Le lettere maiuscole e minuscole hanno la stessa posizione; ogni altro
-/// carattere restituisce [`None`].
+/// Uppercase and lowercase letters have the same position; every other
+/// character returns [`None`].
 pub(crate) fn letter_index(character: char) -> Option<u32> {
     match character {
         'a'..='z' => Some(character as u32 - 'a' as u32),
@@ -12,8 +12,8 @@ pub(crate) fn letter_index(character: char) -> Option<u32> {
     }
 }
 
-/// Costruisce una lettera ASCII con lo stesso caso di `original` a partire
-/// dalla sua posizione nell'alfabeto (il valore viene ridotto modulo 26).
+/// Builds an ASCII letter with the same case as `original` from its position
+/// in the alphabet (the value is reduced modulo 26).
 pub(crate) fn letter_with_case(original: char, index: u32) -> char {
     let base = if original.is_ascii_uppercase() {
         b'A'
@@ -23,18 +23,18 @@ pub(crate) fn letter_with_case(original: char, index: u32) -> char {
     (base + (index % 26) as u8) as char
 }
 
-/// Sposta una lettera ASCII di `offset` posizioni, preservandone il caso.
+/// Shifts an ASCII letter by `offset` positions, preserving its case.
 ///
-/// Restituisce [`None`] se `character` non è una lettera ASCII.
+/// Returns [`None`] if `character` is not an ASCII letter.
 pub(crate) fn shifted_letter(character: char, offset: i32) -> Option<char> {
     let index = i64::from(letter_index(character)?);
     let shifted = (index + i64::from(offset)).rem_euclid(26) as u32;
     Some(letter_with_case(character, shifted))
 }
 
-/// Sostituisce le lettere di `text` usando `from` e `to` come alfabeti
-/// paralleli, preservando il caso. I caratteri non presenti in `from`
-/// vengono lasciati invariati.
+/// Replaces the letters of `text` using `from` and `to` as parallel
+/// alphabets, preserving the case. Characters that are not in `from` are left
+/// unchanged.
 pub(crate) fn substitute(text: &str, from: &str, to: &str) -> String {
     let to: Vec<char> = to.chars().collect();
     debug_assert_eq!(from.chars().count(), to.len());

@@ -1,6 +1,6 @@
-//! Codice Morse.
+//! Morse code.
 
-/// Tabella di conversione: ogni riga contiene un carattere e il suo codice.
+/// Conversion table: every row contains a character and its code.
 const MORSE_TABLE: &[(char, &str)] = &[
     ('a', ".-"),
     ('b', "-..."),
@@ -53,8 +53,7 @@ const MORSE_TABLE: &[(char, &str)] = &[
     ('!', "-.-.--"),
 ];
 
-/// Cerca il codice Morse di un carattere (senza distinzione tra maiuscole e
-/// minuscole).
+/// Looks up the Morse code of a character (case-insensitive).
 fn lookup_code(character: char) -> Option<&'static str> {
     let character = character.to_ascii_lowercase();
     MORSE_TABLE
@@ -63,9 +62,9 @@ fn lookup_code(character: char) -> Option<&'static str> {
         .map(|(_, code)| *code)
 }
 
-/// Restituisce il codice Morse di un singolo carattere.
+/// Returns the Morse code of a single character.
 ///
-/// I caratteri non presenti nella tabella restituiscono una stringa vuota.
+/// Characters that are not in the table return an empty string.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::morse_coder;
@@ -77,9 +76,9 @@ pub fn morse_coder(character: char) -> &'static str {
     lookup_code(character).unwrap_or("")
 }
 
-/// Traduce un singolo codice Morse nel carattere corrispondente.
+/// Translates a single Morse code into the corresponding character.
 ///
-/// I codici sconosciuti restituiscono uno spazio.
+/// Unknown codes return a space.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::morse_decoder;
@@ -94,10 +93,10 @@ pub fn morse_decoder(text: &str) -> char {
         .unwrap_or(' ')
 }
 
-/// Codifica un'intera stringa in codice Morse.
+/// Encodes a whole string into Morse code.
 ///
-/// Le lettere di una parola sono separate da uno spazio, le parole da ` / `.
-/// I caratteri non supportati vengono ignorati.
+/// Letters within a word are separated by a space, words by ` / `.
+/// Unsupported characters are ignored.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::morse_encode;
@@ -117,10 +116,10 @@ pub fn morse_encode(text: &str) -> String {
         .join(" / ")
 }
 
-/// Decodifica un'intera stringa in codice Morse.
+/// Decodes a whole Morse code string.
 ///
-/// È l'inverso di [`morse_encode`]: ` / ` diventa uno spazio tra le parole.
-/// Il risultato è in minuscolo.
+/// It is the inverse of [`morse_encode`]: ` / ` becomes a space between words.
+/// The result is lowercase.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::morse_decode;

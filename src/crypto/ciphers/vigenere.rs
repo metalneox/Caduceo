@@ -1,15 +1,15 @@
-//! Cifrario di Vigenère.
+//! Vigenère cipher.
 
 use super::support::{letter_index, letter_with_case};
 
-/// Estrae gli spostamenti (0..26) dalle lettere della chiave.
+/// Extracts the shifts (`0..26`) from the letters of the key.
 ///
-/// I caratteri che non sono lettere ASCII vengono ignorati.
+/// Characters that are not ASCII letters are ignored.
 fn key_shifts(key: &str) -> Vec<u32> {
     key.chars().filter_map(letter_index).collect()
 }
 
-/// Applica il cifrario di Vigenère con il segno indicato.
+/// Applies the Vigenère cipher with the given direction.
 fn transform(text: &str, key: &str, decrypt: bool) -> String {
     let shifts = key_shifts(key);
     if shifts.is_empty() {
@@ -37,13 +37,12 @@ fn transform(text: &str, key: &str, decrypt: bool) -> String {
         .collect()
 }
 
-/// Cifra `text` con il cifrario di Vigenère usando `key`.
+/// Encrypts `text` with the Vigenère cipher using `key`.
 ///
-/// La chiave avanza solo sulle lettere del testo: spazi e punteggiatura non
-/// consumano posizioni. Se la chiave non contiene lettere, il testo viene
-/// restituito invariato.
+/// The key advances only on letters: spaces and punctuation do not consume
+/// positions. If the key contains no letters, the text is returned unchanged.
 ///
-/// Vedi [Vigenère cipher](https://it.wikipedia.org/wiki/Cifrario_di_Vigen%C3%A8re).
+/// See the [Vigenère cipher](https://en.wikipedia.org/wiki/Vigen%C3%A8re_cipher).
 ///
 /// ```
 /// use caduceo::crypto::ciphers::vigenere_crypt;
@@ -54,9 +53,9 @@ pub fn vigenere_crypt(text: &str, key: &str) -> String {
     transform(text, key, false)
 }
 
-/// Decifra `text` con il cifrario di Vigenère usando `key`.
+/// Decrypts `text` with the Vigenère cipher using `key`.
 ///
-/// È l'inverso di [`vigenere_crypt`].
+/// It is the inverse of [`vigenere_crypt`].
 ///
 /// ```
 /// use caduceo::crypto::ciphers::vigenere_decrypt;

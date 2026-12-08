@@ -1,14 +1,14 @@
-//! Cifrario affine.
+//! Affine cipher.
 
 use super::support::{letter_index, letter_with_case};
 
-/// Calcola l'inverso moltiplicativo di `value` modulo `modulus`.
+/// Computes the multiplicative inverse of `value` modulo `modulus`.
 fn modular_inverse(value: i32, modulus: i32) -> Option<i32> {
     let value = value.rem_euclid(modulus);
     (1..modulus).find(|candidate| (value * candidate).rem_euclid(modulus) == 1)
 }
 
-/// Applica una trasformazione affine alle sole lettere ASCII.
+/// Applies an affine transformation to ASCII letters only.
 fn transform(text: &str, mut map: impl FnMut(u32) -> u32) -> String {
     text.chars()
         .map(|character| match letter_index(character) {
@@ -18,13 +18,13 @@ fn transform(text: &str, mut map: impl FnMut(u32) -> u32) -> String {
         .collect()
 }
 
-/// Cifra `text` con il cifrario affine usando la chiave `(a, b)`.
+/// Encrypts `text` with the affine cipher using the `(a, b)` key.
 ///
-/// La trasformazione è `E(x) = (a * x + b) mod 26`, dove `x` è la posizione
-/// della lettera nell'alfabeto. Per una cifratura reversibile `a` deve essere
-/// coprimo con 26 (ad esempio 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25).
+/// The transformation is `E(x) = (a * x + b) mod 26`, where `x` is the
+/// position of the letter in the alphabet. For a reversible cipher `a` must be
+/// coprime with 26 (for example 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25).
 ///
-/// Vedi [Affine cipher](https://it.wikipedia.org/wiki/Cifrario_affine).
+/// See the [Affine cipher](https://en.wikipedia.org/wiki/Affine_cipher).
 ///
 /// ```
 /// use caduceo::crypto::ciphers::affine_crypt;
@@ -38,13 +38,13 @@ pub fn affine_crypt((a, b): (i32, i32), text: &str) -> String {
     })
 }
 
-/// Decifra `text` con il cifrario affine usando la stessa chiave `(a, b)`
-/// impiegata per cifrare.
+/// Decrypts `text` with the affine cipher using the same `(a, b)` key that was
+/// used to encrypt it.
 ///
 /// # Panics
 ///
-/// Va in panico se `a` non è coprimo con 26, perché in quel caso la chiave non
-/// è invertibile e il testo non può essere decifrato.
+/// Panics if `a` is not coprime with 26, because in that case the key is not
+/// invertible and the text cannot be decrypted.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::affine_decrypt;
@@ -53,7 +53,7 @@ pub fn affine_crypt((a, b): (i32, i32), text: &str) -> String {
 /// assert_eq!(affine_decrypt((5, 8), "SWIA"), "CIAO");
 /// ```
 pub fn affine_decrypt((a, b): (i32, i32), text: &str) -> String {
-    let inverse = modular_inverse(a, 26).expect("la chiave affine deve essere coprima con 26");
+    let inverse = modular_inverse(a, 26).expect("affine key must be coprime with 26");
     transform(text, |index| {
         (i64::from(inverse) * (i64::from(index) - i64::from(b))).rem_euclid(26) as u32
     })

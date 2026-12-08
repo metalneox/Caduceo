@@ -1,9 +1,9 @@
-//! Utilità per la manipolazione delle stringhe.
+//! String manipulation utilities.
 
-/// Verifica che le parentesi `()`, `[]` e `{}` siano bilanciate e annidate
-/// correttamente.
+/// Checks that the brackets `()`, `[]` and `{}` are balanced and correctly
+/// nested.
 ///
-/// Vedi [Bracket matching](https://it.wikipedia.org/wiki/Bilanciamento_delle_parentesi).
+/// See [Bracket matching](https://en.wikipedia.org/wiki/Bracket_matching).
 ///
 /// ```
 /// use caduceo::utils::string_manipulation::brackets_are_balanced;
@@ -36,7 +36,7 @@ pub fn brackets_are_balanced(text: &str) -> bool {
     stack.is_empty()
 }
 
-/// Rimuove tutti gli spazi bianchi da una stringa.
+/// Removes every whitespace character from a string.
 ///
 /// ```
 /// use caduceo::utils::string_manipulation::remove_whitespace;

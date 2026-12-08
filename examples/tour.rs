@@ -1,6 +1,6 @@
-//! Piccola panoramica della libreria.
+//! A short tour of the library.
 //!
-//! Esegui con:
+//! Run it with:
 //!
 //! ```text
 //! cargo run --example tour
@@ -15,13 +15,13 @@ use caduceo::math::number_theory::{collatz, is_armstrong_number};
 use caduceo::utils::string_manipulation::brackets_are_balanced;
 
 fn main() {
-    println!("=== Caduceo — tour dei cifrari ===\n");
+    println!("=== Caduceo — cipher tour ===\n");
 
-    let text = "Ciao, mondo!";
+    let text = "Hello, world!";
 
-    println!("Testo originale: {text}\n");
+    println!("Original text: {text}\n");
 
-    println!("Cesare (shift 3):      {}", caesar(text));
+    println!("Caesar (shift 3):      {}", caesar(text));
     println!("ROT13:                 {}", rot13(text));
     println!("Atbash:                {}", atbash(text));
     println!("Carbonaro:             {}", carbonaro(text));
@@ -38,27 +38,27 @@ fn main() {
 
     println!("\n--- Polybius ---");
     let polybius = polybius_crypt("ciao", 5);
-    println!("Codifica:  {polybius}");
-    println!("Decodifica: {}", polybius_decrypt(&polybius, 5));
+    println!("Encode:    {polybius}");
+    println!("Decode:    {}", polybius_decrypt(&polybius, 5));
 
     println!("\n--- Nihilist ---");
     let nihilist = nihilist_crypt("prova", "ciao");
-    println!("Codifica:  {nihilist}");
-    println!("Decodifica: {}", nihilist_decrypt(&nihilist, "ciao"));
+    println!("Encode:    {nihilist}");
+    println!("Decode:    {}", nihilist_decrypt(&nihilist, "ciao"));
 
     println!("\n--- Morse ---");
     let morse = morse_encode("sos ciao");
-    println!("Codifica:  {morse}");
-    println!("Decodifica: {}", morse_decode(&morse));
+    println!("Encode:    {morse}");
+    println!("Decode:    {}", morse_decode(&morse));
 
-    println!("\n=== Curiosità matematiche ===\n");
+    println!("\n=== Math curiosities ===\n");
     match collatz(27) {
-        Some(steps) => println!("Collatz(27) = {steps} passi"),
-        None => println!("Collatz(27) non calcolabile"),
+        Some(steps) => println!("Collatz(27) = {steps} steps"),
+        None => println!("Collatz(27) cannot be computed"),
     }
-    println!("153 è di Armstrong? {}", is_armstrong_number(153));
+    println!("Is 153 an Armstrong number? {}", is_armstrong_number(153));
     println!(
-        "Le parentesi di \"(a[b]{{c}})\" sono bilanciate? {}",
+        "Are the brackets in \"(a[b]{{c}})\" balanced? {}",
         brackets_are_balanced("(a[b]{c})")
     );
 }

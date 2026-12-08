@@ -1,19 +1,20 @@
 //! # Caduceo
 //!
-//! Una piccola raccolta di **cifrari classici** e **utilità matematiche**
-//! scritta in Rust per divertimento e per imparare la lingua.
+//! A small collection of **classical ciphers** and **math utilities** written
+//! in Rust for fun and to learn the language.
 //!
-//! Il nome viene dal [caduceo](https://it.wikipedia.org/wiki/Caduceo), il
-//! bastone alato con due serpenti intrecciati attribuito a Ermes/Mercurio.
+//! The name comes from the [caduceus](https://en.wikipedia.org/wiki/Caduceus),
+//! the winged staff with two snakes coiled around it, attributed to
+//! Hermes/Mercury.
 //!
-//! ## Cosa contiene
+//! ## What's inside
 //!
-//! - [`crypto::ciphers`] — cifrari classici come Cesare, ROT13, Vigenère,
-//!   Atbash, Carbonaro, Polybius, Nihilist, Morse e Affine.
-//! - [`math::number_theory`] — congettura di Collatz e numeri di Armstrong.
-//! - [`utils::string_manipulation`] — piccoli aiuti per le stringhe.
+//! - [`crypto::ciphers`] — classical ciphers such as Caesar, ROT13, Vigenère,
+//!   Atbash, Carbonaro, Polybius, Nihilist, Morse and Affine.
+//! - [`math::number_theory`] — Collatz conjecture and Armstrong numbers.
+//! - [`utils::string_manipulation`] — small string helpers.
 //!
-//! ## Esempio
+//! ## Example
 //!
 //! ```
 //! use caduceo::crypto::ciphers::{caesar, rot13};
@@ -22,7 +23,7 @@
 //! assert_eq!(rot13("Hello, world!"), "Uryyb, jbeyq!");
 //! ```
 //!
-//! Per una panoramica di tutte le funzioni esegui:
+//! For an overview of every function run:
 //!
 //! ```text
 //! cargo run --example tour

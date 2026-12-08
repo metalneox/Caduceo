@@ -1,11 +1,11 @@
-//! Congettura di Collatz e numeri di Armstrong.
+//! Collatz conjecture and Armstrong numbers.
 
-/// Calcola quanti passi servono per arrivare a 1 con la congettura di Collatz.
+/// Computes how many steps it takes to reach 1 with the Collatz conjecture.
 ///
-/// La sequenza è `n → n/2` se `n` è pari, altrimenti `n → 3n + 1`.
-/// Restituisce [`None`] per `0` e se il calcolo va in overflow.
+/// The sequence is `n → n/2` if `n` is even, otherwise `n → 3n + 1`.
+/// Returns [`None`] for `0` and if the computation overflows.
 ///
-/// Vedi [Collatz conjecture](https://it.wikipedia.org/wiki/Congettura_di_Collatz).
+/// See the [Collatz conjecture](https://en.wikipedia.org/wiki/Collatz_conjecture).
 ///
 /// ```
 /// use caduceo::math::number_theory::collatz;
@@ -32,12 +32,12 @@ pub fn collatz(mut n: u64) -> Option<u64> {
     Some(steps)
 }
 
-/// Verifica se `num` è un numero di Armstrong (o narcisistico).
+/// Checks whether `num` is an Armstrong (or narcissistic) number.
 ///
-/// Un numero è di Armstrong se è uguale alla somma delle sue cifre elevate al
-/// numero di cifre. Ad esempio `153 = 1³ + 5³ + 3³`.
+/// A number is an Armstrong number if it equals the sum of its digits raised
+/// to the number of digits. For example `153 = 1³ + 5³ + 3³`.
 ///
-/// Vedi [Narcissistic number](https://it.wikipedia.org/wiki/Numero_di_Armstrong).
+/// See [Narcissistic number](https://en.wikipedia.org/wiki/Narcissistic_number).
 ///
 /// ```
 /// use caduceo::math::number_theory::is_armstrong_number;

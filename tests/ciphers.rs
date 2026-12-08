@@ -121,7 +121,7 @@ fn affine_roundtrip_preserves_punctuation() {
 }
 
 #[test]
-#[should_panic(expected = "coprima con 26")]
+#[should_panic(expected = "coprime with 26")]
 fn affine_decrypt_panics_with_a_non_invertible_key() {
     let _ = affine_decrypt((2, 8), "swia");
 }

@@ -1,13 +1,13 @@
-//! Quadrato di Polybius e cifrario Nihilist.
+//! Polybius square and Nihilist cipher.
 
-/// Alfabeto del quadrato di Polybius 5×5: `i` e `j` condividono una casella.
+/// Alphabet of the 5×5 Polybius square: `i` and `j` share a cell.
 const POLYBIUS_ALPHABET: &str = "abcdefghiklmnopqrstuvwxyz";
 
-/// Alfabeto mescolato usato dal cifrario Nihilist.
+/// Mixed alphabet used by the Nihilist cipher.
 const NIHILIST_ALPHABET: &str = "zebrascdfghiklmnopqtuvwxy";
 
-/// Un quadrato di Polybius con coordinate espresse come numeri a due cifre
-/// (`11` = prima riga, prima colonna).
+/// A Polybius square with coordinates expressed as two-digit numbers
+/// (`11` = first row, first column).
 #[derive(Debug, Clone)]
 struct PolybiusSquare {
     cells: Vec<char>,
@@ -15,12 +15,12 @@ struct PolybiusSquare {
 }
 
 impl PolybiusSquare {
-    /// Costruisce un quadrato `size × size` con le prime `size²` lettere
-    /// dell'alfabeto fornito.
+    /// Builds a `size × size` square with the first `size²` letters of the
+    /// given alphabet.
     fn new(alphabet: &str, size: usize) -> Self {
         assert!(
             (1..=9).contains(&size),
-            "la dimensione del quadrato deve essere compresa tra 1 e 9"
+            "square size must be between 1 and 9"
         );
 
         Self {
@@ -29,8 +29,8 @@ impl PolybiusSquare {
         }
     }
 
-    /// Normalizza una lettera: il caso viene ignorato e `j` viene associata a
-    /// `i` quando il quadrato non contiene una cella dedicata a `j`.
+    /// Normalizes a letter: case is ignored and `j` is mapped to `i` when the
+    /// square has no dedicated `j` cell.
     fn normalize(&self, character: char) -> Option<char> {
         let character = character.to_ascii_lowercase();
         let candidate =
@@ -43,7 +43,7 @@ impl PolybiusSquare {
         self.cells.contains(&candidate).then_some(candidate)
     }
 
-    /// Restituisce il codice a due cifre della lettera, se presente.
+    /// Returns the two-digit code of the letter, if present.
     fn code_of(&self, character: char) -> Option<usize> {
         let character = self.normalize(character)?;
         let index = self.cells.iter().position(|cell| *cell == character)?;
@@ -52,7 +52,7 @@ impl PolybiusSquare {
         Some((row + 1) * 10 + column + 1)
     }
 
-    /// Restituisce la lettera associata a un codice a due cifre, se valido.
+    /// Returns the letter associated with a two-digit code, if valid.
     fn char_at(&self, code: usize) -> Option<char> {
         let row = code / 10;
         let column = code % 10;
@@ -65,13 +65,13 @@ impl PolybiusSquare {
     }
 }
 
-/// Codifica `text` con il quadrato di Polybius.
+/// Encodes `text` with the Polybius square.
 ///
-/// Ogni lettera diventa una coppia di cifre (riga e colonna). `size` è il lato
-/// del quadrato, tipicamente 5. Le lettere non presenti nel quadrato vengono
-/// ignorate e `j` viene trattata come `i`.
+/// Every letter becomes a pair of digits (row and column). `size` is the side
+/// of the square, typically 5. Letters that are not in the square are ignored
+/// and `j` is treated as `i`.
 ///
-/// Vedi [Polybius square](https://it.wikipedia.org/wiki/Quadrato_di_Polibio).
+/// See the [Polybius square](https://en.wikipedia.org/wiki/Polybius_square).
 ///
 /// ```
 /// use caduceo::crypto::ciphers::polybius_crypt;
@@ -86,9 +86,9 @@ pub fn polybius_crypt(text: &str, size: usize) -> String {
         .collect()
 }
 
-/// Decodifica un testo cifrato con il quadrato di Polybius.
+/// Decodes text encrypted with the Polybius square.
 ///
-/// Le cifre vengono lette a coppie; spazi e altri separatori sono ignorati.
+/// Digits are read in pairs; spaces and other separators are ignored.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::polybius_decrypt;
@@ -108,20 +108,20 @@ pub fn polybius_decrypt(text: &str, size: usize) -> String {
         .collect()
 }
 
-/// Estrae i codici delle lettere della chiave per il cifrario Nihilist.
+/// Extracts the codes of the key letters for the Nihilist cipher.
 fn key_codes(square: &PolybiusSquare, key: &str) -> Vec<usize> {
     key.chars()
         .filter_map(|character| square.code_of(character))
         .collect()
 }
 
-/// Cifra `text` con il cifrario Nihilist e la chiave `key`.
+/// Encrypts `text` with the Nihilist cipher and the `key`.
 ///
-/// Ogni lettera del testo viene sommata al codice della lettera corrispondente
-/// della chiave, che si ripete ciclicamente. I valori risultanti sono separati
-/// da spazi.
+/// Every letter of the text is added to the code of the corresponding key
+/// letter, which repeats cyclically. The resulting values are separated by
+/// spaces.
 ///
-/// Vedi [Nihilist cipher](https://en.wikipedia.org/wiki/Nihilist_cipher).
+/// See the [Nihilist cipher](https://en.wikipedia.org/wiki/Nihilist_cipher).
 ///
 /// ```
 /// use caduceo::crypto::ciphers::nihilist_crypt;
@@ -144,9 +144,9 @@ pub fn nihilist_crypt(text: &str, key: &str) -> String {
         .join(" ")
 }
 
-/// Decifra `text` con il cifrario Nihilist e la chiave `key`.
+/// Decrypts `text` with the Nihilist cipher and the `key`.
 ///
-/// È l'inverso di [`nihilist_crypt`].
+/// It is the inverse of [`nihilist_crypt`].
 ///
 /// ```
 /// use caduceo::crypto::ciphers::nihilist_decrypt;

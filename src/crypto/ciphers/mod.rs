@@ -1,9 +1,9 @@
-//! Cifrari classici.
+//! Classical ciphers.
 //!
-//! Ogni cifrario è implementato come una funzione pura che riceve una stringa
-//! e restituisce una nuova stringa. Le lettere maiuscole vengono preservate e i
-//! caratteri non gestiti (spazi, punteggiatura, cifre, lettere accentate)
-//! vengono lasciati invariati, così il testo resta leggibile.
+//! Every cipher is implemented as a pure function that takes a string and
+//! returns a new string. Uppercase letters are preserved and characters a
+//! cipher does not handle (spaces, punctuation, digits, accented letters) are
+//! left untouched, so the text stays readable.
 //!
 //! ```
 //! use caduceo::crypto::ciphers::{caesar, vigenere_crypt, vigenere_decrypt};

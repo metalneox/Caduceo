@@ -1,6 +1,6 @@
-//! Cifrari, codifiche e strumenti crittografici classici.
+//! Classical ciphers, encodings and cryptography tools.
 //!
-//! Tutti i cifrari di questo modulo sono **didattici**: non usano segreti
-//! moderni e non vanno impiegati per proteggere dati reali.
+//! Every cipher in this module is **educational**: it does not use modern
+//! secrets and must not be used to protect real data.
 
 pub mod ciphers;
