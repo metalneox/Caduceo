@@ -1,0 +1,2 @@
+createSrcSidebar('[["caduceo",["",[["crypto",[["ciphers",[],["affine.rs","atbash.rs","mod.rs","morse.rs","polybius.rs","shift.rs","support.rs","vigenere.rs"]]],["mod.rs"]],["math",[],["mod.rs","number_theory.rs"]],["utils",[],["mod.rs","string_manipulation.rs"]]],["lib.rs"]]]]');
+//{"start":19,"fragment_lengths":[257]}

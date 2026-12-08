@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":[["ciphers",""]]};
+window.SIDEBAR_ITEMS = {"mod":["ciphers"]};

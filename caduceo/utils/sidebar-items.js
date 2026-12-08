@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":[["string_manipolation",""]]};
+window.SIDEBAR_ITEMS = {"mod":["string_manipolation","string_manipulation"]};
