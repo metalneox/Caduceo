@@ -52,6 +52,13 @@ fn atbash_known_vectors() {
 }
 
 #[test]
+fn atbash_is_its_own_inverse() {
+    let original = "abcdefghilmnopqrstuvz, 123!";
+
+    assert_eq!(atbash(&atbash(original)), original);
+}
+
+#[test]
 fn carbonaro_known_vectors() {
     assert_eq!(carbonaro("ciao"), "geoa");
     assert_eq!(carbonaro("CIAO"), "GEOA");

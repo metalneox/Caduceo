@@ -5,6 +5,9 @@ use super::support::substitute;
 /// The 21-letter Italian alphabet used by Atbash and Carbonaro.
 const ALPHABET: &str = "abcdefghilmnopqrstuvz";
 
+/// The same alphabet in reverse order, precomputed for Atbash.
+const ATBASH_ALPHABET: &str = "zvutsrqponmlihgfedcba";
+
 /// The cipher alphabet of the Carbonaro cipher.
 const CARBONARO_ALPHABET: &str = "opgtivchernmabqlzdufs";
 
@@ -19,8 +22,7 @@ const CARBONARO_ALPHABET: &str = "opgtivchernmabqlzdufs";
 /// assert_eq!(atbash("ciao"), "uozi");
 /// ```
 pub fn atbash(text: &str) -> String {
-    let reversed: String = ALPHABET.chars().rev().collect();
-    substitute(text, ALPHABET, &reversed)
+    substitute(text, ALPHABET, ATBASH_ALPHABET)
 }
 
 /// Carbonaro cipher, used by the Carbonari in the 19th century.

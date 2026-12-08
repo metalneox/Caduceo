@@ -35,23 +35,35 @@ pub(crate) fn shifted_letter(character: char, offset: i32) -> Option<char> {
 /// Replaces the letters of `text` using `from` and `to` as parallel
 /// alphabets, preserving the case. Characters that are not in `from` are left
 /// unchanged.
+///
+/// The mapping is built once into a fixed-size lookup table, so the text is
+/// processed in a single pass (O(n)) without scanning the alphabet for every
+/// character.
 pub(crate) fn substitute(text: &str, from: &str, to: &str) -> String {
-    let to: Vec<char> = to.chars().collect();
-    debug_assert_eq!(from.chars().count(), to.len());
+    debug_assert_eq!(from.chars().count(), to.chars().count());
 
-    text.chars()
-        .map(|character| {
-            let lower = character.to_ascii_lowercase();
-            let Some(index) = from.chars().position(|candidate| candidate == lower) else {
-                return character;
-            };
+    let mut table: [Option<char>; 26] = [None; 26];
+    for (source, target) in from.chars().zip(to.chars()) {
+        if let Some(index) = letter_index(source) {
+            table[index as usize] = Some(target);
+        }
+    }
 
-            let mapped = to[index];
-            if character.is_ascii_uppercase() {
-                mapped.to_ascii_uppercase()
-            } else {
-                mapped
-            }
-        })
-        .collect()
+    let mut result = String::with_capacity(text.len());
+    for character in text.chars() {
+        let mapped = letter_index(character)
+            .and_then(|index| table[index as usize])
+            .map(|target| {
+                if character.is_ascii_uppercase() {
+                    target.to_ascii_uppercase()
+                } else {
+                    target
+                }
+            })
+            .unwrap_or(character);
+
+        result.push(mapped);
+    }
+
+    result
 }
