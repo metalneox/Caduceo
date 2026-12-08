@@ -8,13 +8,13 @@
 /// See the [Collatz conjecture](https://en.wikipedia.org/wiki/Collatz_conjecture).
 ///
 /// ```
-/// use caduceo::math::number_theory::collatz;
+/// use caduceo::math::number_theory::collatz_steps;
 ///
-/// assert_eq!(collatz(1), Some(0));
-/// assert_eq!(collatz(6), Some(8));
-/// assert_eq!(collatz(0), None);
+/// assert_eq!(collatz_steps(1), Some(0));
+/// assert_eq!(collatz_steps(6), Some(8));
+/// assert_eq!(collatz_steps(0), None);
 /// ```
-pub fn collatz(mut n: u64) -> Option<u64> {
+pub fn collatz_steps(mut n: u64) -> Option<u64> {
     if n == 0 {
         return None;
     }

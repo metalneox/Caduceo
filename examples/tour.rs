@@ -6,13 +6,7 @@
 //! cargo run --example tour
 //! ```
 
-use caduceo::crypto::ciphers::{
-    affine_crypt, affine_decrypt, atbash, caesar, carbonaro, morse_decode, morse_encode,
-    nihilist_crypt, nihilist_decrypt, polybius_crypt, polybius_decrypt, rot13, vigenere_crypt,
-    vigenere_decrypt,
-};
-use caduceo::math::number_theory::{collatz, is_armstrong_number};
-use caduceo::utils::string_manipulation::brackets_are_balanced;
+use caduceo::prelude::*;
 
 fn main() {
     println!("=== Caduceo — cipher tour ===\n");
@@ -25,34 +19,47 @@ fn main() {
     println!("ROT13:                 {}", rot13(text));
     println!("Atbash:                {}", atbash(text));
     println!("Carbonaro:             {}", carbonaro(text));
-    println!("Vigenère (key):        {}", vigenere_crypt(text, "key"));
+
+    let vigenere = vigenere_crypt(text, "key").unwrap();
+    println!("Vigenère (key):        {vigenere}");
     println!(
         "Vigenère (decrypt):    {}",
-        vigenere_decrypt(&vigenere_crypt(text, "key"), "key")
+        vigenere_decrypt(&vigenere, "key").unwrap()
     );
-    println!("Affine (5, 8):         {}", affine_crypt((5, 8), text));
+
+    let affine = affine_crypt(text, (5, 8)).unwrap();
+    println!("Affine (5, 8):         {affine}");
     println!(
         "Affine (decrypt):      {}",
-        affine_decrypt((5, 8), &affine_crypt((5, 8), text))
+        affine_decrypt(&affine, (5, 8)).unwrap()
     );
 
+    println!("\n--- Validated keys ---");
+    let vigenere_key = VigenereKey::new("key").unwrap();
+    let affine_key = AffineKey::new(5, 8).unwrap();
+    println!("Vigenère key reuse:    {}", vigenere_key.encrypt(text));
+    println!("Affine key reuse:      {}", affine_key.encrypt(text));
+
     println!("\n--- Polybius ---");
-    let polybius = polybius_crypt("ciao", 5);
+    let polybius = polybius_encode("ciao");
     println!("Encode:    {polybius}");
-    println!("Decode:    {}", polybius_decrypt(&polybius, 5));
+    println!("Decode:    {}", polybius_decode(&polybius).unwrap());
 
     println!("\n--- Nihilist ---");
-    let nihilist = nihilist_crypt("prova", "ciao");
+    let nihilist = nihilist_crypt("prova", "ciao").unwrap();
     println!("Encode:    {nihilist}");
-    println!("Decode:    {}", nihilist_decrypt(&nihilist, "ciao"));
+    println!(
+        "Decode:    {}",
+        nihilist_decrypt(&nihilist, "ciao").unwrap()
+    );
 
     println!("\n--- Morse ---");
     let morse = morse_encode("sos ciao");
     println!("Encode:    {morse}");
-    println!("Decode:    {}", morse_decode(&morse));
+    println!("Decode:    {}", morse_decode(&morse).unwrap());
 
     println!("\n=== Math curiosities ===\n");
-    match collatz(27) {
+    match collatz_steps(27) {
         Some(steps) => println!("Collatz(27) = {steps} steps"),
         None => println!("Collatz(27) cannot be computed"),
     }

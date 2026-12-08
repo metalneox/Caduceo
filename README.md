@@ -42,27 +42,40 @@ caduceo = { git = "https://github.com/MetalNeox/Caduceo" }
 ## Usage
 
 ```rust
-use caduceo::crypto::ciphers::{caesar, rot13, vigenere_crypt, vigenere_decrypt};
+use caduceo::prelude::*;
 
 assert_eq!(caesar("ciao"), "fldr");
 assert_eq!(rot13("Hello, world!"), "Uryyb, jbeyq!");
 
-let secret = vigenere_crypt("Ciao Mondo!", "key");
+let secret = vigenere_crypt("Ciao Mondo!", "key").unwrap();
 assert_eq!(secret, "Mmyy Qmxhm!");
-assert_eq!(vigenere_decrypt(&secret, "key"), "Ciao Mondo!");
+assert_eq!(vigenere_decrypt(&secret, "key").unwrap(), "Ciao Mondo!");
 ```
 
-All ciphers are **pure functions**: they take a `&str` and return a new
-`String`. Uppercase letters are preserved and characters a cipher does not
-handle (spaces, punctuation, digits, accented letters) are left untouched.
+All ciphers are **pure functions** over their input. Operations that can fail
+return a `Result` with a `CipherError` instead of panicking, so invalid keys and
+malformed ciphertexts are explicit and testable.
+
+Validated key types let you check configuration once and reuse it:
+
+```rust
+use caduceo::prelude::*;
+
+let key = AffineKey::new(5, 8).unwrap();
+let encrypted = key.encrypt("ciao");
+
+assert_eq!(encrypted, "swia");
+assert_eq!(key.decrypt(&encrypted), "ciao");
+```
 
 ## Design principles
 
 - **Dependency-free** — only the Rust standard library.
-- **Predictable** — no panics on normal text, no hidden printing.
+- **Predictable** — explicit `Result` errors, no panics on normal text, no hidden printing.
+- **Type-safe** — validated keys (`VigenereKey`, `AffineKey`) and reusable squares (`PolybiusSquare`).
 - **Friendly** — case-insensitive input where it makes sense, case preserved on output.
 - **Documented** — every public item has docs and runnable examples.
-- **Tested** — known vectors, round trips and edge cases.
+- **Tested** — known vectors, round trips, edge cases and error paths.
 
 ## Documentation
 
@@ -88,6 +101,7 @@ cargo test
 - [x] Morse encoder / decoder
 - [x] Affine cipher
 - [x] Collatz and Armstrong numbers
+- [x] Typed errors, validated keys and a zero-dependency property test suite
 - [ ] Hill cipher, ADFGVX and VIC — intentionally not exposed until a real
       implementation replaces the old empty placeholders.
 

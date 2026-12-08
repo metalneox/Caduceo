@@ -1,5 +1,7 @@
 //! Morse code.
 
+use crate::crypto::CipherError;
+
 /// Conversion table: every row contains a character and its code.
 const MORSE_TABLE: &[(char, &str)] = &[
     ('a', ".-"),
@@ -64,33 +66,34 @@ fn lookup_code(character: char) -> Option<&'static str> {
 
 /// Returns the Morse code of a single character.
 ///
-/// Characters that are not in the table return an empty string.
+/// Returns [`None`] for characters that are not in the table.
 ///
 /// ```
-/// use caduceo::crypto::ciphers::morse_coder;
+/// use caduceo::crypto::ciphers::morse_encode_char;
 ///
-/// assert_eq!(morse_coder('a'), ".-");
-/// assert_eq!(morse_coder('A'), ".-");
+/// assert_eq!(morse_encode_char('a'), Some(".-"));
+/// assert_eq!(morse_encode_char('A'), Some(".-"));
+/// assert_eq!(morse_encode_char('~'), None);
 /// ```
-pub fn morse_coder(character: char) -> &'static str {
-    lookup_code(character).unwrap_or("")
+pub fn morse_encode_char(character: char) -> Option<&'static str> {
+    lookup_code(character)
 }
 
 /// Translates a single Morse code into the corresponding character.
 ///
-/// Unknown codes return a space.
+/// Returns [`None`] for unknown codes.
 ///
 /// ```
-/// use caduceo::crypto::ciphers::morse_decoder;
+/// use caduceo::crypto::ciphers::morse_decode_char;
 ///
-/// assert_eq!(morse_decoder(".-"), 'a');
+/// assert_eq!(morse_decode_char(".-"), Some('a'));
+/// assert_eq!(morse_decode_char("not code"), None);
 /// ```
-pub fn morse_decoder(text: &str) -> char {
+pub fn morse_decode_char(code: &str) -> Option<char> {
     MORSE_TABLE
         .iter()
-        .find(|(_, code)| *code == text)
+        .find(|(_, candidate)| *candidate == code)
         .map(|(symbol, _)| *symbol)
-        .unwrap_or(' ')
 }
 
 /// Encodes a whole string into Morse code.
@@ -107,7 +110,7 @@ pub fn morse_encode(text: &str) -> String {
     text.split_whitespace()
         .map(|word| {
             word.chars()
-                .filter_map(lookup_code)
+                .filter_map(morse_encode_char)
                 .collect::<Vec<_>>()
                 .join(" ")
         })
@@ -121,20 +124,30 @@ pub fn morse_encode(text: &str) -> String {
 /// It is the inverse of [`morse_encode`]: ` / ` becomes a space between words.
 /// The result is lowercase.
 ///
+/// # Errors
+///
+/// Returns [`CipherError::MalformedCiphertext`] if a token is not a valid Morse
+/// code.
+///
 /// ```
 /// use caduceo::crypto::ciphers::morse_decode;
 ///
-/// assert_eq!(morse_decode("... --- ..."), "sos");
-/// assert_eq!(morse_decode("... --- ... / -.-."), "sos c");
+/// assert_eq!(morse_decode("... --- ...").unwrap(), "sos");
+/// assert_eq!(morse_decode("... --- ... / -.-.").unwrap(), "sos c");
+/// assert!(morse_decode("... --- ... / nope").is_err());
 /// ```
-pub fn morse_decode(text: &str) -> String {
-    text.split_whitespace()
-        .map(|token| {
-            if token == "/" {
-                ' '
-            } else {
-                morse_decoder(token)
-            }
-        })
-        .collect()
+pub fn morse_decode(text: &str) -> Result<String, CipherError> {
+    let mut result = String::with_capacity(text.len());
+
+    for token in text.split_whitespace() {
+        let character = if token == "/" {
+            ' '
+        } else {
+            morse_decode_char(token).ok_or(CipherError::MalformedCiphertext)?
+        };
+
+        result.push(character);
+    }
+
+    Ok(result)
 }

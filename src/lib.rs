@@ -35,3 +35,19 @@
 pub mod crypto;
 pub mod math;
 pub mod utils;
+
+/// Common imports for everyday use.
+///
+/// ```
+/// use caduceo::prelude::*;
+///
+/// assert_eq!(caesar("abc"), "def");
+/// assert_eq!(collatz_steps(6), Some(8));
+/// assert!(brackets_are_balanced("({[]})"));
+/// ```
+pub mod prelude {
+    pub use crate::crypto::ciphers::*;
+    pub use crate::crypto::CipherError;
+    pub use crate::math::number_theory::*;
+    pub use crate::utils::string_manipulation::*;
+}

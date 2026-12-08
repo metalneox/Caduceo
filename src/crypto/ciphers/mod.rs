@@ -5,12 +5,15 @@
 //! cipher does not handle (spaces, punctuation, digits, accented letters) are
 //! left untouched, so the text stays readable.
 //!
+//! Operations that can fail return [`Result`] with a
+//! [`CipherError`](crate::crypto::CipherError) instead of panicking.
+//!
 //! ```
 //! use caduceo::crypto::ciphers::{caesar, vigenere_crypt, vigenere_decrypt};
 //!
-//! let encrypted = vigenere_crypt("Ciao Mondo!", "key");
+//! let encrypted = vigenere_crypt("Ciao Mondo!", "key").unwrap();
 //! assert_eq!(encrypted, "Mmyy Qmxhm!");
-//! assert_eq!(vigenere_decrypt(&encrypted, "key"), "Ciao Mondo!");
+//! assert_eq!(vigenere_decrypt(&encrypted, "key").unwrap(), "Ciao Mondo!");
 //!
 //! assert_eq!(caesar("abc"), "def");
 //! ```
@@ -23,11 +26,11 @@ mod shift;
 mod support;
 mod vigenere;
 
-pub use affine::{affine_crypt, affine_decrypt};
+pub use affine::{affine_crypt, affine_decrypt, AffineKey};
 pub use atbash::{atbash, carbonaro};
-pub use morse::{morse_coder, morse_decode, morse_decoder, morse_encode};
-pub use polybius::{nihilist_crypt, nihilist_decrypt, polybius_crypt, polybius_decrypt};
-#[allow(deprecated)]
-pub use shift::cesar;
+pub use morse::{morse_decode, morse_decode_char, morse_encode, morse_encode_char};
+pub use polybius::{
+    nihilist_crypt, nihilist_decrypt, polybius_decode, polybius_encode, PolybiusSquare,
+};
 pub use shift::{caesar, caesar_with_shift, rot13};
-pub use vigenere::{vigenere_crypt, vigenere_decrypt};
+pub use vigenere::{vigenere_crypt, vigenere_decrypt, VigenereKey};

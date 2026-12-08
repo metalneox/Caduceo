@@ -1,67 +1,122 @@
 //! Vigenère cipher.
 
 use super::support::{letter_index, letter_with_case};
+use crate::crypto::CipherError;
 
-/// Extracts the shifts (`0..26`) from the letters of the key.
+/// A validated Vigenère key with precomputed letter shifts.
 ///
-/// Characters that are not ASCII letters are ignored.
-fn key_shifts(key: &str) -> Vec<u32> {
-    key.chars().filter_map(letter_index).collect()
+/// Reusing the same key for many messages avoids recomputing the shifts on
+/// every call.
+///
+/// ```
+/// use caduceo::crypto::ciphers::VigenereKey;
+///
+/// let key = VigenereKey::new("verme").unwrap();
+/// let encrypted = key.encrypt("rapportoimmediato");
+///
+/// assert_eq!(encrypted, "megbsmxfuqhiuueos");
+/// assert_eq!(key.decrypt(&encrypted), "rapportoimmediato");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VigenereKey {
+    shifts: Vec<u8>,
 }
 
-/// Applies the Vigenère cipher with the given direction.
-fn transform(text: &str, key: &str, decrypt: bool) -> String {
-    let shifts = key_shifts(key);
-    if shifts.is_empty() {
-        return text.to_string();
+impl VigenereKey {
+    /// Builds a key from a word, keeping only its ASCII letters.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`CipherError::EmptyKey`] if `key` contains no ASCII letters.
+    pub fn new(key: &str) -> Result<Self, CipherError> {
+        let shifts: Vec<u8> = key
+            .chars()
+            .filter_map(letter_index)
+            .map(|index| index as u8)
+            .collect();
+
+        if shifts.is_empty() {
+            Err(CipherError::EmptyKey)
+        } else {
+            Ok(Self { shifts })
+        }
     }
 
-    let mut key_position = 0;
-    text.chars()
-        .map(|character| {
+    /// Encrypts `text` with this key.
+    ///
+    /// Non-letter characters are preserved and do not advance the key.
+    pub fn encrypt(&self, text: &str) -> String {
+        self.transform(text, false)
+    }
+
+    /// Decrypts `text` with this key.
+    ///
+    /// Non-letter characters are preserved and do not advance the key.
+    pub fn decrypt(&self, text: &str) -> String {
+        self.transform(text, true)
+    }
+
+    fn transform(&self, text: &str, decrypt: bool) -> String {
+        let mut key_position = 0;
+        let mut result = String::with_capacity(text.len());
+
+        for character in text.chars() {
             let Some(index) = letter_index(character) else {
-                return character;
+                result.push(character);
+                continue;
             };
 
-            let shift = shifts[key_position % shifts.len()] as i32;
+            let shift = self.shifts[key_position % self.shifts.len()] as i32;
             key_position += 1;
 
             let new_index = if decrypt {
                 (index as i32 - shift).rem_euclid(26) as u32
             } else {
-                (index as i32 + shift) as u32
+                (index as i32 + shift).rem_euclid(26) as u32
             };
 
-            letter_with_case(character, new_index)
-        })
-        .collect()
+            result.push(letter_with_case(character, new_index));
+        }
+
+        result
+    }
 }
 
 /// Encrypts `text` with the Vigenère cipher using `key`.
 ///
 /// The key advances only on letters: spaces and punctuation do not consume
-/// positions. If the key contains no letters, the text is returned unchanged.
+/// positions.
 ///
 /// See the [Vigenère cipher](https://en.wikipedia.org/wiki/Vigen%C3%A8re_cipher).
+///
+/// # Errors
+///
+/// Returns [`CipherError::EmptyKey`] if `key` contains no ASCII letters.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::vigenere_crypt;
 ///
-/// assert_eq!(vigenere_crypt("rapportoimmediato", "verme"), "megbsmxfuqhiuueos");
+/// let encrypted = vigenere_crypt("rapportoimmediato", "verme").unwrap();
+/// assert_eq!(encrypted, "megbsmxfuqhiuueos");
 /// ```
-pub fn vigenere_crypt(text: &str, key: &str) -> String {
-    transform(text, key, false)
+pub fn vigenere_crypt(text: &str, key: &str) -> Result<String, CipherError> {
+    Ok(VigenereKey::new(key)?.encrypt(text))
 }
 
 /// Decrypts `text` with the Vigenère cipher using `key`.
 ///
 /// It is the inverse of [`vigenere_crypt`].
 ///
+/// # Errors
+///
+/// Returns [`CipherError::EmptyKey`] if `key` contains no ASCII letters.
+///
 /// ```
 /// use caduceo::crypto::ciphers::vigenere_decrypt;
 ///
-/// assert_eq!(vigenere_decrypt("megbsmxfuqhiuueos", "verme"), "rapportoimmediato");
+/// let plain = vigenere_decrypt("megbsmxfuqhiuueos", "verme").unwrap();
+/// assert_eq!(plain, "rapportoimmediato");
 /// ```
-pub fn vigenere_decrypt(text: &str, key: &str) -> String {
-    transform(text, key, true)
+pub fn vigenere_decrypt(text: &str, key: &str) -> Result<String, CipherError> {
+    Ok(VigenereKey::new(key)?.decrypt(text))
 }

@@ -34,12 +34,6 @@ pub fn caesar(text: &str) -> String {
     caesar_with_shift(text, 3)
 }
 
-/// Caesar cipher: historical alias of [`caesar`].
-#[deprecated(since = "0.2.0", note = "use `caesar` instead")]
-pub fn cesar(text: &str) -> String {
-    caesar(text)
-}
-
 /// ROT13: shifts every letter by 13 positions.
 ///
 /// Because 13 is half of 26, the same function both encrypts and decrypts.

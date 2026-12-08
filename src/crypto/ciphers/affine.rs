@@ -1,6 +1,63 @@
 //! Affine cipher.
 
 use super::support::{letter_index, letter_with_case};
+use crate::crypto::CipherError;
+
+/// A validated affine cipher key.
+///
+/// The constructor normalizes `a` and `b` modulo 26 and precomputes the
+/// modular inverse used for decryption, so invalid keys cannot reach the
+/// encryption/decryption functions.
+///
+/// ```
+/// use caduceo::crypto::ciphers::AffineKey;
+///
+/// let key = AffineKey::new(5, 8).unwrap();
+/// let encrypted = key.encrypt("ciao");
+///
+/// assert_eq!(encrypted, "swia");
+/// assert_eq!(key.decrypt(&encrypted), "ciao");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AffineKey {
+    a: u8,
+    b: u8,
+    inverse: u8,
+}
+
+impl AffineKey {
+    /// Builds and validates an affine key `(a, b)`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`CipherError::InvalidAffineKey`] if `a` is not coprime with 26.
+    pub fn new(a: i32, b: i32) -> Result<Self, CipherError> {
+        let a = a.rem_euclid(26) as u8;
+        let b = b.rem_euclid(26) as u8;
+        let inverse = modular_inverse(i32::from(a), 26).ok_or(CipherError::InvalidAffineKey)? as u8;
+
+        Ok(Self { a, b, inverse })
+    }
+
+    /// Encrypts `text` with this key.
+    ///
+    /// The transformation is `E(x) = (a * x + b) mod 26`. Non-letter
+    /// characters are preserved.
+    pub fn encrypt(&self, text: &str) -> String {
+        transform(text, |index| {
+            (u32::from(self.a) * index + u32::from(self.b)) % 26
+        })
+    }
+
+    /// Decrypts `text` with this key.
+    ///
+    /// Non-letter characters are preserved.
+    pub fn decrypt(&self, text: &str) -> String {
+        transform(text, |index| {
+            (u32::from(self.inverse) * ((index + 26 - u32::from(self.b)) % 26)) % 26
+        })
+    }
+}
 
 /// Computes the multiplicative inverse of `value` modulo `modulus`.
 fn modular_inverse(value: i32, modulus: i32) -> Option<i32> {
@@ -10,51 +67,50 @@ fn modular_inverse(value: i32, modulus: i32) -> Option<i32> {
 
 /// Applies an affine transformation to ASCII letters only.
 fn transform(text: &str, mut map: impl FnMut(u32) -> u32) -> String {
-    text.chars()
-        .map(|character| match letter_index(character) {
-            Some(index) => letter_with_case(character, map(index)),
-            None => character,
-        })
-        .collect()
+    let mut result = String::with_capacity(text.len());
+
+    for character in text.chars() {
+        match letter_index(character) {
+            Some(index) => result.push(letter_with_case(character, map(index))),
+            None => result.push(character),
+        }
+    }
+
+    result
 }
 
 /// Encrypts `text` with the affine cipher using the `(a, b)` key.
 ///
-/// The transformation is `E(x) = (a * x + b) mod 26`, where `x` is the
-/// position of the letter in the alphabet. For a reversible cipher `a` must be
-/// coprime with 26 (for example 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25).
+/// See the [Affine cipher](https://en.wikipedia.org/wiki/Affine_cipher) for
+/// more information.
 ///
-/// See the [Affine cipher](https://en.wikipedia.org/wiki/Affine_cipher).
+/// # Errors
+///
+/// Returns [`CipherError::InvalidAffineKey`] if `a` is not coprime with 26.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::affine_crypt;
 ///
-/// assert_eq!(affine_crypt((5, 8), "ciao"), "swia");
-/// assert_eq!(affine_crypt((5, 8), "CIAO"), "SWIA");
+/// let encrypted = affine_crypt("ciao", (5, 8)).unwrap();
+/// assert_eq!(encrypted, "swia");
 /// ```
-pub fn affine_crypt((a, b): (i32, i32), text: &str) -> String {
-    transform(text, |index| {
-        (i64::from(a) * i64::from(index) + i64::from(b)).rem_euclid(26) as u32
-    })
+pub fn affine_crypt(text: &str, key: (i32, i32)) -> Result<String, CipherError> {
+    Ok(AffineKey::new(key.0, key.1)?.encrypt(text))
 }
 
 /// Decrypts `text` with the affine cipher using the same `(a, b)` key that was
 /// used to encrypt it.
 ///
-/// # Panics
+/// # Errors
 ///
-/// Panics if `a` is not coprime with 26, because in that case the key is not
-/// invertible and the text cannot be decrypted.
+/// Returns [`CipherError::InvalidAffineKey`] if `a` is not coprime with 26.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::affine_decrypt;
 ///
-/// assert_eq!(affine_decrypt((5, 8), "swia"), "ciao");
-/// assert_eq!(affine_decrypt((5, 8), "SWIA"), "CIAO");
+/// let plain = affine_decrypt("swia", (5, 8)).unwrap();
+/// assert_eq!(plain, "ciao");
 /// ```
-pub fn affine_decrypt((a, b): (i32, i32), text: &str) -> String {
-    let inverse = modular_inverse(a, 26).expect("affine key must be coprime with 26");
-    transform(text, |index| {
-        (i64::from(inverse) * (i64::from(index) - i64::from(b))).rem_euclid(26) as u32
-    })
+pub fn affine_decrypt(text: &str, key: (i32, i32)) -> Result<String, CipherError> {
+    Ok(AffineKey::new(key.0, key.1)?.decrypt(text))
 }

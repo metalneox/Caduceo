@@ -1,4 +1,5 @@
 use caduceo::crypto::ciphers::*;
+use caduceo::crypto::CipherError;
 
 #[test]
 fn caesar_shifts_letters_and_keeps_the_rest() {
@@ -21,11 +22,11 @@ fn rot13_is_its_own_inverse() {
 #[test]
 fn vigenere_known_vector() {
     assert_eq!(
-        vigenere_crypt("rapportoimmediato", "verme"),
+        vigenere_crypt("rapportoimmediato", "verme").unwrap(),
         "megbsmxfuqhiuueos"
     );
     assert_eq!(
-        vigenere_decrypt("megbsmxfuqhiuueos", "verme"),
+        vigenere_decrypt("megbsmxfuqhiuueos", "verme").unwrap(),
         "rapportoimmediato"
     );
 }
@@ -33,15 +34,25 @@ fn vigenere_known_vector() {
 #[test]
 fn vigenere_roundtrip_preserves_case_and_punctuation() {
     let original = "Ciao Mondo!";
-    let encrypted = vigenere_crypt(original, "key");
+    let encrypted = vigenere_crypt(original, "key").unwrap();
 
     assert_eq!(encrypted, "Mmyy Qmxhm!");
-    assert_eq!(vigenere_decrypt(&encrypted, "key"), original);
+    assert_eq!(vigenere_decrypt(&encrypted, "key").unwrap(), original);
 }
 
 #[test]
-fn vigenere_without_letters_in_the_key_leaves_the_text_unchanged() {
-    assert_eq!(vigenere_crypt("ciao", "123"), "ciao");
+fn vigenere_rejects_a_key_without_letters() {
+    assert_eq!(vigenere_crypt("ciao", "123"), Err(CipherError::EmptyKey));
+    assert_eq!(vigenere_decrypt("ciao", "!"), Err(CipherError::EmptyKey));
+}
+
+#[test]
+fn vigenere_key_can_be_reused() {
+    let key = VigenereKey::new("verme").unwrap();
+    let encrypted = key.encrypt("rapportoimmediato");
+
+    assert_eq!(encrypted, "megbsmxfuqhiuueos");
+    assert_eq!(key.decrypt(&encrypted), "rapportoimmediato");
 }
 
 #[test]
@@ -72,74 +83,143 @@ fn substitution_ciphers_keep_unknown_characters() {
 
 #[test]
 fn polybius_known_vectors() {
-    assert_eq!(polybius_crypt("ciao", 5), "13241134");
-    assert_eq!(polybius_decrypt("13241134", 5), "ciao");
-    assert_eq!(polybius_decrypt("13 24 11 34", 5), "ciao");
+    assert_eq!(polybius_encode("ciao"), "13241134");
+    assert_eq!(polybius_decode("13241134").unwrap(), "ciao");
+    assert_eq!(polybius_decode("13 24 11 34").unwrap(), "ciao");
 }
 
 #[test]
 fn polybius_treats_j_as_i_and_ignores_unknown_characters() {
-    assert_eq!(polybius_crypt("j", 5), polybius_crypt("i", 5));
-    assert_eq!(polybius_crypt("Ciao!", 5), "13241134");
+    assert_eq!(polybius_encode("j"), polybius_encode("i"));
+    assert_eq!(polybius_encode("Ciao!"), "13241134");
 }
 
 #[test]
 fn polybius_roundtrip() {
     let original = "abcdefghiklmnopqrstuvwxyz";
-    let encrypted = polybius_crypt(original, 5);
+    let encrypted = polybius_encode(original);
 
-    assert_eq!(polybius_decrypt(&encrypted, 5), original);
+    assert_eq!(polybius_decode(&encrypted).unwrap(), original);
+}
+
+#[test]
+fn polybius_rejects_malformed_ciphertext() {
+    assert_eq!(
+        polybius_decode("1").unwrap_err(),
+        CipherError::MalformedCiphertext
+    );
+    assert_eq!(
+        polybius_decode("99").unwrap_err(),
+        CipherError::MalformedCiphertext
+    );
+    assert_eq!(
+        polybius_decode("13x24").unwrap_err(),
+        CipherError::MalformedCiphertext
+    );
+}
+
+#[test]
+fn polybius_square_can_be_customized_and_reused() {
+    let square = PolybiusSquare::with_size("abcd", 2).unwrap();
+
+    assert_eq!(square.size(), 2);
+    assert_eq!(square.encode("ad"), "1122");
+    assert_eq!(square.decode("11 22").unwrap(), "ad");
+}
+
+#[test]
+fn polybius_square_validates_the_alphabet() {
+    assert_eq!(
+        PolybiusSquare::with_size("abc", 2).unwrap_err(),
+        CipherError::InvalidAlphabet
+    );
+    assert_eq!(
+        PolybiusSquare::with_size("aabc", 2).unwrap_err(),
+        CipherError::InvalidAlphabet
+    );
+    assert_eq!(
+        PolybiusSquare::with_size("ab", 0).unwrap_err(),
+        CipherError::InvalidAlphabet
+    );
 }
 
 #[test]
 fn nihilist_known_vector() {
-    assert_eq!(nihilist_crypt("prova", "ciao"), "65 46 57 94 37");
-    assert_eq!(nihilist_decrypt("65 46 57 94 37", "ciao"), "prova");
+    assert_eq!(nihilist_crypt("prova", "ciao").unwrap(), "65 46 57 94 37");
+    assert_eq!(nihilist_decrypt("65 46 57 94 37", "ciao").unwrap(), "prova");
 }
 
 #[test]
 fn nihilist_roundtrip() {
     let original = "prova";
-    let encrypted = nihilist_crypt(original, "ciao");
+    let encrypted = nihilist_crypt(original, "ciao").unwrap();
 
-    assert_eq!(nihilist_decrypt(&encrypted, "ciao"), original);
+    assert_eq!(nihilist_decrypt(&encrypted, "ciao").unwrap(), original);
 }
 
 #[test]
-fn nihilist_without_a_valid_key_returns_an_empty_string() {
-    assert_eq!(nihilist_crypt("prova", "123"), "");
-    assert_eq!(nihilist_decrypt("65 46 57 94 37", "123"), "");
+fn nihilist_rejects_invalid_keys_and_ciphertext() {
+    assert_eq!(
+        nihilist_crypt("prova", "123").unwrap_err(),
+        CipherError::EmptyKey
+    );
+    assert_eq!(
+        nihilist_decrypt("65 46 57 94 37", "123").unwrap_err(),
+        CipherError::EmptyKey
+    );
+    assert_eq!(
+        nihilist_decrypt("65 nope", "ciao").unwrap_err(),
+        CipherError::MalformedCiphertext
+    );
 }
 
 #[test]
 fn affine_known_vectors() {
-    assert_eq!(affine_crypt((5, 8), "ciao"), "swia");
-    assert_eq!(affine_crypt((5, 8), "CIAO"), "SWIA");
-    assert_eq!(affine_decrypt((5, 8), "swia"), "ciao");
-    assert_eq!(affine_decrypt((5, 8), "SWIA"), "CIAO");
+    assert_eq!(affine_crypt("ciao", (5, 8)).unwrap(), "swia");
+    assert_eq!(affine_crypt("CIAO", (5, 8)).unwrap(), "SWIA");
+    assert_eq!(affine_decrypt("swia", (5, 8)).unwrap(), "ciao");
+    assert_eq!(affine_decrypt("SWIA", (5, 8)).unwrap(), "CIAO");
 }
 
 #[test]
 fn affine_roundtrip_preserves_punctuation() {
     let original = "Ciao, Mondo!";
-    let encrypted = affine_crypt((5, 8), original);
+    let encrypted = affine_crypt(original, (5, 8)).unwrap();
 
-    assert_eq!(affine_decrypt((5, 8), &encrypted), original);
+    assert_eq!(affine_decrypt(&encrypted, (5, 8)).unwrap(), original);
 }
 
 #[test]
-#[should_panic(expected = "coprime with 26")]
-fn affine_decrypt_panics_with_a_non_invertible_key() {
-    let _ = affine_decrypt((2, 8), "swia");
+fn affine_rejects_a_non_invertible_key() {
+    assert_eq!(
+        affine_crypt("ciao", (2, 8)).unwrap_err(),
+        CipherError::InvalidAffineKey
+    );
+    assert_eq!(
+        affine_decrypt("swia", (2, 8)).unwrap_err(),
+        CipherError::InvalidAffineKey
+    );
+}
+
+#[test]
+fn affine_key_can_be_reused() {
+    let key = AffineKey::new(5, 8).unwrap();
+    let encrypted = key.encrypt("ciao");
+
+    assert_eq!(encrypted, "swia");
+    assert_eq!(key.decrypt(&encrypted), "ciao");
 }
 
 #[test]
 fn morse_symbol_level_conversion() {
-    assert_eq!(morse_coder('a'), ".-");
-    assert_eq!(morse_coder('A'), ".-");
-    assert_eq!(morse_decoder(".-"), 'a');
-    assert_eq!(morse_coder('?'), "..--..");
-    assert_eq!(morse_decoder("..--.."), '?');
+    assert_eq!(morse_encode_char('a'), Some(".-"));
+    assert_eq!(morse_encode_char('A'), Some(".-"));
+    assert_eq!(morse_encode_char('?'), Some("..--.."));
+    assert_eq!(morse_encode_char('~'), None);
+
+    assert_eq!(morse_decode_char(".-"), Some('a'));
+    assert_eq!(morse_decode_char("..--.."), Some('?'));
+    assert_eq!(morse_decode_char("not code"), None);
 }
 
 #[test]
@@ -148,11 +228,35 @@ fn morse_whole_message_roundtrip() {
     let encoded = morse_encode(original);
 
     assert_eq!(encoded, "... --- ... / -.-. .. .- ---");
-    assert_eq!(morse_decode(&encoded), original);
+    assert_eq!(morse_decode(&encoded).unwrap(), original);
 }
 
 #[test]
 fn morse_encode_ignores_unknown_characters() {
     assert_eq!(morse_encode("a~b"), ".- -...");
     assert_eq!(morse_encode(""), "");
+}
+
+#[test]
+fn morse_decode_rejects_unknown_codes() {
+    assert_eq!(
+        morse_decode("... --- ... / nope").unwrap_err(),
+        CipherError::MalformedCiphertext
+    );
+}
+
+#[test]
+fn cipher_errors_have_human_readable_messages() {
+    assert_eq!(
+        CipherError::InvalidAffineKey.to_string(),
+        "affine key must be coprime with 26"
+    );
+    assert_eq!(
+        CipherError::EmptyKey.to_string(),
+        "key must contain at least one letter"
+    );
+    assert_eq!(
+        CipherError::MalformedCiphertext.to_string(),
+        "malformed ciphertext"
+    );
 }
