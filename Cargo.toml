@@ -1,8 +1,15 @@
 [package]
 name = "caduceo"
-version = "0.1.0"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.70"
 authors = ["MetalNeox"]
-edition = "2018"
+description = "Piccola raccolta di cifrari classici e utilità matematiche scritta in Rust per divertimento."
+license = "GPL-3.0"
+readme = "README.md"
+repository = "https://github.com/MetalNeox/Caduceo"
+documentation = "https://metalneox.github.io/Caduceo/caduceo/"
+keywords = ["crypto", "cipher", "classical-ciphers", "learning"]
+categories = ["cryptography", "education"]
 
 [dependencies]
-itertools = "0.10.0"

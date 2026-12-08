@@ -1,32 +1,50 @@
-name: Test&Build
+name: Test & Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 env:
   CARGO_TERM_COLOR: always
 
-jobs:
-  build:
+permissions:
+  contents: write
 
+jobs:
+  test:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v2
-    - name: Build 🏗️
-      run: cargo build --verbose
-    - name: Run Tests 🧪
-      run: cargo test --verbose
-    - name: Make Documentation
-      run: cargo doc --no-deps --lib --release
-    - name: Fix Doc 🚀
-      run: | 
-            echo "<meta http-equiv=\"refresh\" content=\"0; url=caduceo\">" > target/doc/index.html 
-    - name: Deploy Doc 🚀
-      uses: JamesIves/github-pages-deploy-action@v4
-      with:
-        folder: target/doc # The folder the action should deploy.
+      - name: Checkout 🛰️
+        uses: actions/checkout@v4
 
+      - name: Install Rust 🦀
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache dependencies 📦
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting 🎨
+        run: cargo fmt --all -- --check
+
+      - name: Lint 🔍
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: Run tests 🧪
+        run: cargo test --verbose
+
+      - name: Build documentation 📚
+        run: cargo doc --no-deps --lib --release
+
+      - name: Add redirect 🚀
+        run: echo '<meta http-equiv="refresh" content="0; url=caduceo">' > target/doc/index.html
+
+      - name: Deploy documentation 🚀
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: target/doc
