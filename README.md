@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MetalNeox/Caduceo/actions/workflows/rust.yml/badge.svg)](https://github.com/MetalNeox/Caduceo/actions/workflows/rust.yml)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://metalneox.github.io/Caduceo/caduceo/)
-[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.70%2B-orange.svg)](https://www.rust-lang.org)
 
 > A tiny, dependency-free Rust library of classical ciphers and math curiosities,
@@ -108,4 +108,4 @@ cargo test
 
 ## License
 
-Released under the [GNU General Public License v3.0](LICENSE.md).
+Released under the [MIT License](LICENSE).
