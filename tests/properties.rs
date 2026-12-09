@@ -138,5 +138,7 @@ fn ciphers_do_not_panic_on_arbitrary_unicode() {
         let _ = polybius_encode(&text);
         let _ = nihilist_crypt(&text, "key").unwrap();
         let _ = morse_encode(&text);
+        let encrypted = playfair_crypt(&text, "key").unwrap();
+        let _ = playfair_decrypt(&encrypted, "key").unwrap();
     }
 }

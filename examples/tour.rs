@@ -34,11 +34,24 @@ fn main() {
         affine_decrypt(&affine, (5, 8)).unwrap()
     );
 
+    let playfair_text = "The quick brown fox";
+    let playfair = playfair_crypt(playfair_text, "playfair example").unwrap();
+    println!("Playfair (key):        {playfair}");
+    println!(
+        "Playfair (decrypt):    {}",
+        playfair_decrypt(&playfair, "playfair example").unwrap()
+    );
+
     println!("\n--- Validated keys ---");
     let vigenere_key = VigenereKey::new("key").unwrap();
     let affine_key = AffineKey::new(5, 8).unwrap();
+    let playfair_key = PlayfairKey::new("playfair example").unwrap();
     println!("Vigenère key reuse:    {}", vigenere_key.encrypt(text));
     println!("Affine key reuse:      {}", affine_key.encrypt(text));
+    println!(
+        "Playfair key reuse:    {}",
+        playfair_key.encrypt(playfair_text)
+    );
 
     println!("\n--- Polybius ---");
     let polybius = polybius_encode("ciao");

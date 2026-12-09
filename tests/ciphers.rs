@@ -211,6 +211,74 @@ fn affine_key_can_be_reused() {
 }
 
 #[test]
+fn playfair_known_vector() {
+    assert_eq!(
+        playfair_crypt("HIDETHEGOLDINTHETREESTUMP", "playfair example").unwrap(),
+        "BMODZBXDNABEKUDMUIXMMOUVIF"
+    );
+    assert_eq!(
+        playfair_decrypt("BMODZBXDNABEKUDMUIXMMOUVIF", "playfair example").unwrap(),
+        "HIDETHEGOLDINTHETREXESTUMP"
+    );
+}
+
+#[test]
+fn playfair_roundtrip_preserves_case_and_punctuation() {
+    let original = "The quick, brown fox!";
+    let encrypted = playfair_crypt(original, "playfair example").unwrap();
+    let decrypted = playfair_decrypt(&encrypted, "playfair example").unwrap();
+
+    assert_eq!(decrypted, original);
+    assert_eq!(encrypted.len(), original.len());
+}
+
+#[test]
+fn playfair_inserts_fillers_between_equal_letters() {
+    let encrypted = playfair_crypt("balloon", "playfair example").unwrap();
+
+    assert_eq!(
+        playfair_decrypt(&encrypted, "playfair example").unwrap(),
+        "balxloon"
+    );
+}
+
+#[test]
+fn playfair_merges_j_into_i() {
+    assert_eq!(
+        playfair_crypt("jam", "playfair example").unwrap(),
+        playfair_crypt("iam", "playfair example").unwrap()
+    );
+}
+
+#[test]
+fn playfair_rejects_invalid_keys_and_malformed_ciphertext() {
+    assert_eq!(
+        playfair_crypt("ciao", "123").unwrap_err(),
+        CipherError::EmptyKey
+    );
+    assert_eq!(
+        playfair_decrypt("ciao", "!").unwrap_err(),
+        CipherError::EmptyKey
+    );
+    assert_eq!(
+        playfair_decrypt("abc", "key").unwrap_err(),
+        CipherError::MalformedCiphertext
+    );
+}
+
+#[test]
+fn playfair_key_can_be_reused() {
+    let key = PlayfairKey::new("playfair example").unwrap();
+    let encrypted = key.encrypt("HIDETHEGOLDINTHETREESTUMP");
+
+    assert_eq!(encrypted, "BMODZBXDNABEKUDMUIXMMOUVIF");
+    assert_eq!(
+        key.decrypt(&encrypted).unwrap(),
+        "HIDETHEGOLDINTHETREXESTUMP"
+    );
+}
+
+#[test]
 fn morse_symbol_level_conversion() {
     assert_eq!(morse_encode_char('a'), Some(".-"));
     assert_eq!(morse_encode_char('A'), Some(".-"));

@@ -21,6 +21,7 @@
 mod affine;
 mod atbash;
 mod morse;
+mod playfair;
 mod polybius;
 mod shift;
 mod support;
@@ -29,6 +30,7 @@ mod vigenere;
 pub use affine::{affine_crypt, affine_decrypt, AffineKey};
 pub use atbash::{atbash, carbonaro};
 pub use morse::{morse_decode, morse_decode_char, morse_encode, morse_encode_char};
+pub use playfair::{playfair_crypt, playfair_decrypt, PlayfairKey};
 pub use polybius::{
     nihilist_crypt, nihilist_decrypt, polybius_decode, polybius_encode, PolybiusSquare,
 };
