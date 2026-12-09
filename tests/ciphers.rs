@@ -127,6 +127,15 @@ fn atbash_is_its_own_inverse() {
 fn carbonaro_known_vectors() {
     assert_eq!(carbonaro("ciao"), "geoa");
     assert_eq!(carbonaro("CIAO"), "GEOA");
+    assert_eq!(carbonaro_decrypt("geoa"), "ciao");
+    assert_eq!(carbonaro_decrypt("GEOA"), "CIAO");
+}
+
+#[test]
+fn carbonaro_roundtrip_preserves_case_and_unknown_characters() {
+    let original = "Ciao, mondo! 123";
+
+    assert_eq!(carbonaro_decrypt(&carbonaro(original)), original);
 }
 
 #[test]

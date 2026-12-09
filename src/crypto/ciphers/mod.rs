@@ -33,7 +33,7 @@ mod support;
 mod vigenere;
 
 pub use affine::{affine_crypt, affine_decrypt, AffineKey};
-pub use atbash::{atbash, carbonaro};
+pub use atbash::{atbash, carbonaro, carbonaro_decrypt};
 pub use beaufort::beaufort;
 pub use morse::{morse_decode, morse_decode_char, morse_encode, morse_encode_char};
 pub use playfair::{playfair_crypt, playfair_decrypt, PlayfairKey};

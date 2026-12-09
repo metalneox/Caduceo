@@ -18,7 +18,13 @@ fn main() {
     println!("Caesar (shift 3):      {}", caesar(text));
     println!("ROT13:                 {}", rot13(text));
     println!("Atbash:                {}", atbash(text));
-    println!("Carbonaro:             {}", carbonaro(text));
+
+    let carbonaro_text = carbonaro(text);
+    println!("Carbonaro:             {carbonaro_text}");
+    println!(
+        "Carbonaro (decrypt):   {}",
+        carbonaro_decrypt(&carbonaro_text)
+    );
 
     let vigenere = vigenere_crypt(text, "key").unwrap();
     println!("Vigenère (key):        {vigenere}");

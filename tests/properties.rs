@@ -111,6 +111,17 @@ fn atbash_is_an_involution_for_random_text() {
 }
 
 #[test]
+fn carbonaro_roundtrip_holds_for_random_text() {
+    let mut rng = Rng::new(0xC4B0);
+
+    for _ in 0..128 {
+        let text = rng.string(64);
+
+        assert_eq!(carbonaro_decrypt(&carbonaro(&text)), text);
+    }
+}
+
+#[test]
 fn polybius_roundtrip_holds_for_representable_text() {
     let alphabet: Vec<char> = "abcdefghiklmnopqrstuvwxyz".chars().collect();
     let square = PolybiusSquare::standard();
@@ -150,6 +161,7 @@ fn ciphers_do_not_panic_on_arbitrary_unicode() {
         let _ = rot13(&text);
         let _ = atbash(&text);
         let _ = carbonaro(&text);
+        let _ = carbonaro_decrypt(&text);
         let _ = vigenere_crypt(&text, "key").unwrap();
         let _ = beaufort(&text, "key").unwrap();
         let _ = porta(&text, "key").unwrap();

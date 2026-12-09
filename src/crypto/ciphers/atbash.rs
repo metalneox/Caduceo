@@ -27,7 +27,8 @@ pub fn atbash(text: &str) -> String {
 
 /// Carbonaro cipher, used by the Carbonari in the 19th century.
 ///
-/// See [Carbonari](https://en.wikipedia.org/wiki/Carbonari).
+/// See [Carbonari](https://en.wikipedia.org/wiki/Carbonari). Use
+/// [`carbonaro_decrypt`] to reverse it.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::carbonaro;
@@ -36,4 +37,19 @@ pub fn atbash(text: &str) -> String {
 /// ```
 pub fn carbonaro(text: &str) -> String {
     substitute(text, ALPHABET, CARBONARO_ALPHABET)
+}
+
+/// Decrypts `text` encrypted with the Carbonaro cipher.
+///
+/// It is the inverse of [`carbonaro`]: the cipher alphabet is mapped back to the
+/// standard one. Case is preserved and characters outside the Italian alphabet
+/// are left untouched.
+///
+/// ```
+/// use caduceo::crypto::ciphers::carbonaro_decrypt;
+///
+/// assert_eq!(carbonaro_decrypt("geoa"), "ciao");
+/// ```
+pub fn carbonaro_decrypt(text: &str) -> String {
+    substitute(text, CARBONARO_ALPHABET, ALPHABET)
 }
