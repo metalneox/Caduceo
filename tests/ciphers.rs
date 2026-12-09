@@ -56,6 +56,60 @@ fn vigenere_key_can_be_reused() {
 }
 
 #[test]
+fn beaufort_known_vector_and_involution() {
+    let original = "DEFENDTHEEASTWALLOFTHECASTLE";
+    let encrypted = beaufort(original, "FORTIFICATION").unwrap();
+
+    assert_eq!(encrypted, "CKMPVCPVWPIWUJOGIUAPVWRIWUUK");
+    assert_eq!(beaufort(&encrypted, "FORTIFICATION").unwrap(), original);
+}
+
+#[test]
+fn beaufort_roundtrip_preserves_case_and_punctuation() {
+    let original = "Ciao Mondo!";
+    let encrypted = beaufort(original, "key").unwrap();
+
+    assert_eq!(beaufort(&encrypted, "key").unwrap(), original);
+}
+
+#[test]
+fn porta_known_vector_and_involution() {
+    let original = "DEFENDTHEEASTWALLOFTHECASTLE";
+    let encrypted = porta(original, "FORTIFICATION").unwrap();
+
+    assert_eq!(encrypted, "SYNNJSCVRNRLAHUTUKUCVRYRLANY");
+    assert_eq!(porta(&encrypted, "FORTIFICATION").unwrap(), original);
+}
+
+#[test]
+fn porta_roundtrip_preserves_case_and_punctuation() {
+    let original = "Ciao Mondo!";
+    let encrypted = porta(original, "key").unwrap();
+
+    assert_eq!(porta(&encrypted, "key").unwrap(), original);
+}
+
+#[test]
+fn beaufort_and_porta_reject_keys_without_letters() {
+    assert_eq!(beaufort("ciao", "123").unwrap_err(), CipherError::EmptyKey);
+    assert_eq!(porta("ciao", "!").unwrap_err(), CipherError::EmptyKey);
+}
+
+#[test]
+fn beaufort_and_porta_reuse_the_vigenere_key() {
+    let key = VigenereKey::new("FORTIFICATION").unwrap();
+
+    assert_eq!(
+        key.beaufort("DEFENDTHEEASTWALLOFTHECASTLE"),
+        "CKMPVCPVWPIWUJOGIUAPVWRIWUUK"
+    );
+    assert_eq!(
+        key.porta("DEFENDTHEEASTWALLOFTHECASTLE"),
+        "SYNNJSCVRNRLAHUTUKUCVRYRLANY"
+    );
+}
+
+#[test]
 fn atbash_known_vectors() {
     assert_eq!(atbash("ciao"), "uozi");
     assert_eq!(atbash("CIAO"), "UOZI");

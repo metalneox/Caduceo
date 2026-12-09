@@ -27,6 +27,20 @@ fn main() {
         vigenere_decrypt(&vigenere, "key").unwrap()
     );
 
+    let beaufort_text = beaufort(text, "key").unwrap();
+    println!("Beaufort (key):        {beaufort_text}");
+    println!(
+        "Beaufort (decrypt):    {}",
+        beaufort(&beaufort_text, "key").unwrap()
+    );
+
+    let porta_text = porta(text, "key").unwrap();
+    println!("Porta (key):           {porta_text}");
+    println!(
+        "Porta (decrypt):       {}",
+        porta(&porta_text, "key").unwrap()
+    );
+
     let affine = affine_crypt(text, (5, 8)).unwrap();
     println!("Affine (5, 8):         {affine}");
     println!(
@@ -47,6 +61,8 @@ fn main() {
     let affine_key = AffineKey::new(5, 8).unwrap();
     let playfair_key = PlayfairKey::new("playfair example").unwrap();
     println!("Vigenère key reuse:    {}", vigenere_key.encrypt(text));
+    println!("Beaufort key reuse:    {}", vigenere_key.beaufort(text));
+    println!("Porta key reuse:       {}", vigenere_key.porta(text));
     println!("Affine key reuse:      {}", affine_key.encrypt(text));
     println!(
         "Playfair key reuse:    {}",

@@ -6,7 +6,9 @@ use crate::crypto::CipherError;
 /// A validated Vigenère key with precomputed letter shifts.
 ///
 /// Reusing the same key for many messages avoids recomputing the shifts on
-/// every call.
+/// every call. The same key is also reused by the Beaufort and Porta ciphers
+/// through the [`beaufort`](VigenereKey::beaufort) and
+/// [`porta`](VigenereKey::porta) methods.
 ///
 /// ```
 /// use caduceo::crypto::ciphers::VigenereKey;
@@ -54,6 +56,13 @@ impl VigenereKey {
     /// Non-letter characters are preserved and do not advance the key.
     pub fn decrypt(&self, text: &str) -> String {
         self.transform(text, true)
+    }
+
+    /// Returns the precomputed letter shifts.
+    ///
+    /// Other polyalphabetic ciphers (Beaufort and Porta) reuse the same key.
+    pub(crate) fn shifts(&self) -> &[u8] {
+        &self.shifts
     }
 
     fn transform(&self, text: &str, decrypt: bool) -> String {

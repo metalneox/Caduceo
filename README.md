@@ -18,7 +18,7 @@ the name for a small **framework of classical ciphers** and mathematical toys.
 
 | Module | Contents |
 | --- | --- |
-| [`crypto::ciphers`](https://metalneox.github.io/Caduceo/caduceo/crypto/ciphers/index.html) | Caesar, ROT13, Vigenère, Atbash, Carbonaro, Polybius, Nihilist, Morse, Affine, Playfair |
+| [`crypto::ciphers`](https://metalneox.github.io/Caduceo/caduceo/crypto/ciphers/index.html) | Caesar, ROT13, Vigenère, Beaufort, Porta, Atbash, Carbonaro, Polybius, Nihilist, Morse, Affine, Playfair |
 | [`math::number_theory`](https://metalneox.github.io/Caduceo/caduceo/math/number_theory/index.html) | Collatz conjecture, Armstrong numbers |
 | [`utils::string_manipulation`](https://metalneox.github.io/Caduceo/caduceo/utils/string_manipulation/index.html) | Bracket matching, whitespace removal |
 
@@ -101,6 +101,7 @@ cargo test
 - [x] Morse encoder / decoder
 - [x] Affine cipher
 - [x] Playfair cipher
+- [x] Beaufort and Porta ciphers
 - [x] Collatz and Armstrong numbers
 - [x] Typed errors, validated keys and a zero-dependency property test suite
 - [ ] Hill cipher, ADFGVX and VIC — intentionally not exposed until a real

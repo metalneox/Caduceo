@@ -1,5 +1,8 @@
 //! Classical ciphers.
 //!
+//! The collection includes Caesar, ROT13, Vigenère, Beaufort, Porta, Atbash,
+//! Carbonaro, Polybius, Nihilist, Morse, Affine and Playfair.
+//!
 //! Every cipher is implemented as a pure function that takes a string and
 //! returns a new string. Uppercase letters are preserved and characters a
 //! cipher does not handle (spaces, punctuation, digits, accented letters) are
@@ -20,19 +23,23 @@
 
 mod affine;
 mod atbash;
+mod beaufort;
 mod morse;
 mod playfair;
 mod polybius;
+mod porta;
 mod shift;
 mod support;
 mod vigenere;
 
 pub use affine::{affine_crypt, affine_decrypt, AffineKey};
 pub use atbash::{atbash, carbonaro};
+pub use beaufort::beaufort;
 pub use morse::{morse_decode, morse_decode_char, morse_encode, morse_encode_char};
 pub use playfair::{playfair_crypt, playfair_decrypt, PlayfairKey};
 pub use polybius::{
     nihilist_crypt, nihilist_decrypt, polybius_decode, polybius_encode, PolybiusSquare,
 };
+pub use porta::porta;
 pub use shift::{caesar, caesar_with_shift, rot13};
 pub use vigenere::{vigenere_crypt, vigenere_decrypt, VigenereKey};

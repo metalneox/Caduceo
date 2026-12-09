@@ -83,6 +83,23 @@ fn vigenere_roundtrip_holds_for_random_text() {
 }
 
 #[test]
+fn beaufort_and_porta_are_involutions_for_random_text() {
+    let mut rng = Rng::new(0xCA7B);
+
+    for _ in 0..128 {
+        let text = rng.string(64);
+
+        for key in ["key", "verme", "ABC", "x", "long-key-123"] {
+            let beaufort_encrypted = beaufort(&text, key).unwrap();
+            let porta_encrypted = porta(&text, key).unwrap();
+
+            assert_eq!(beaufort(&beaufort_encrypted, key).unwrap(), text);
+            assert_eq!(porta(&porta_encrypted, key).unwrap(), text);
+        }
+    }
+}
+
+#[test]
 fn atbash_is_an_involution_for_random_text() {
     let mut rng = Rng::new(0x1234);
 
@@ -134,6 +151,8 @@ fn ciphers_do_not_panic_on_arbitrary_unicode() {
         let _ = atbash(&text);
         let _ = carbonaro(&text);
         let _ = vigenere_crypt(&text, "key").unwrap();
+        let _ = beaufort(&text, "key").unwrap();
+        let _ = porta(&text, "key").unwrap();
         let _ = affine_crypt(&text, (5, 8)).unwrap();
         let _ = polybius_encode(&text);
         let _ = nihilist_crypt(&text, "key").unwrap();
