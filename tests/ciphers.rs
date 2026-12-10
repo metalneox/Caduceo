@@ -237,6 +237,51 @@ fn nihilist_rejects_invalid_keys_and_ciphertext() {
 }
 
 #[test]
+fn tap_code_known_vectors() {
+    assert_eq!(tap_code_encode("ciao"), ". ... / .. .... / . . / ... ....");
+    assert_eq!(
+        tap_code_decode(". ... / .. .... / . . / ... ....").unwrap(),
+        "ciao"
+    );
+    assert_eq!(tap_code_encode("sos"), ".... ... / ... .... / .... ...");
+}
+
+#[test]
+fn tap_code_merges_k_into_c_and_ignores_punctuation() {
+    assert_eq!(tap_code_encode("k"), tap_code_encode("c"));
+    assert_eq!(tap_code_encode("Ciao!"), tap_code_encode("ciao"));
+    assert_eq!(tap_code_encode(""), "");
+}
+
+#[test]
+fn tap_code_roundtrip_preserves_words() {
+    let original = "the cub jumped over a lazy fox";
+    let encoded = tap_code_encode(original);
+
+    assert_eq!(tap_code_decode(&encoded).unwrap(), original);
+}
+
+#[test]
+fn tap_code_rejects_malformed_ciphertext() {
+    assert_eq!(
+        tap_code_decode(".").unwrap_err(),
+        CipherError::MalformedCiphertext
+    );
+    assert_eq!(
+        tap_code_decode("...... .").unwrap_err(),
+        CipherError::MalformedCiphertext
+    );
+    assert_eq!(
+        tap_code_decode(".. ... extra").unwrap_err(),
+        CipherError::MalformedCiphertext
+    );
+    assert_eq!(
+        tap_code_decode(".. ... / x").unwrap_err(),
+        CipherError::MalformedCiphertext
+    );
+}
+
+#[test]
 fn affine_known_vectors() {
     assert_eq!(affine_crypt("ciao", (5, 8)).unwrap(), "swia");
     assert_eq!(affine_crypt("CIAO", (5, 8)).unwrap(), "SWIA");

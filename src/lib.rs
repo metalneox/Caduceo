@@ -10,8 +10,8 @@
 //! ## What's inside
 //!
 //! - [`crypto::ciphers`] — classical ciphers such as Caesar, ROT13, Vigenère,
-//!   Beaufort, Porta, Atbash, Carbonaro, Polybius, Nihilist, Morse, Affine and
-//!   Playfair.
+//!   Beaufort, Porta, Atbash, Carbonaro, Polybius, Nihilist, Tap code, Morse,
+//!   Affine and Playfair.
 //! - [`math::number_theory`] — Collatz conjecture and Armstrong numbers.
 //! - [`utils::string_manipulation`] — small string helpers.
 //!

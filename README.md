@@ -18,7 +18,7 @@ the name for a small **framework of classical ciphers** and mathematical toys.
 
 | Module | Contents |
 | --- | --- |
-| [`crypto::ciphers`](https://metalneox.github.io/Caduceo/caduceo/crypto/ciphers/index.html) | Caesar, ROT13, Vigenère, Beaufort, Porta, Atbash, Carbonaro, Polybius, Nihilist, Morse, Affine, Playfair |
+| [`crypto::ciphers`](https://metalneox.github.io/Caduceo/caduceo/crypto/ciphers/index.html) | Caesar, ROT13, Vigenère, Beaufort, Porta, Atbash, Carbonaro, Polybius, Nihilist, Tap code, Morse, Affine, Playfair |
 | [`math::number_theory`](https://metalneox.github.io/Caduceo/caduceo/math/number_theory/index.html) | Collatz conjecture, Armstrong numbers |
 | [`utils::string_manipulation`](https://metalneox.github.io/Caduceo/caduceo/utils/string_manipulation/index.html) | Bracket matching, whitespace removal |
 
@@ -68,6 +68,32 @@ assert_eq!(encrypted, "swia");
 assert_eq!(key.decrypt(&encrypted), "ciao");
 ```
 
+### Tap code
+
+The tap code uses the standard 5×5 Polybius square, where `c` and `k` share a
+cell:
+
+```text
+   1   2   3   4   5
+1  A   B  C/K  D   E
+2  F   G   H   I   J
+3  L   M   N   O   P
+4  Q   R   S   T   U
+5  V   W   X   Y   Z
+```
+
+Each letter is two groups of taps (its row and column), written with dots:
+
+```rust
+use caduceo::prelude::*;
+
+let encoded = tap_code_encode("ciao");
+assert_eq!(encoded, ". ... / .. .... / . . / ... ....");
+assert_eq!(tap_code_decode(&encoded).unwrap(), "ciao");
+```
+
+Letters are separated by `/` and words by `//`.
+
 ## Design principles
 
 - **Dependency-free** — only the Rust standard library.
@@ -98,6 +124,7 @@ cargo test
 
 - [x] Caesar, ROT13, Vigenère, Atbash, Carbonaro
 - [x] Polybius square and Nihilist cipher
+- [x] Tap code encoder / decoder
 - [x] Morse encoder / decoder
 - [x] Affine cipher
 - [x] Playfair cipher

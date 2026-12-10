@@ -1,7 +1,7 @@
 //! Classical ciphers.
 //!
 //! The collection includes Caesar, ROT13, Vigenère, Beaufort, Porta, Atbash,
-//! Carbonaro, Polybius, Nihilist, Morse, Affine and Playfair.
+//! Carbonaro, Polybius, Nihilist, Tap code, Morse, Affine and Playfair.
 //!
 //! Every cipher is implemented as a pure function that takes a string and
 //! returns a new string. Uppercase letters are preserved and characters a
@@ -30,6 +30,7 @@ mod polybius;
 mod porta;
 mod shift;
 mod support;
+mod tapcode;
 mod vigenere;
 
 pub use affine::{affine_crypt, affine_decrypt, AffineKey};
@@ -42,4 +43,5 @@ pub use polybius::{
 };
 pub use porta::porta;
 pub use shift::{caesar, caesar_with_shift, rot13};
+pub use tapcode::{tap_code_decode, tap_code_encode};
 pub use vigenere::{vigenere_crypt, vigenere_decrypt, VigenereKey};

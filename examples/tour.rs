@@ -88,6 +88,11 @@ fn main() {
         nihilist_decrypt(&nihilist, "ciao").unwrap()
     );
 
+    println!("\n--- Tap code ---");
+    let tap_code = tap_code_encode("sos ciao");
+    println!("Encode:    {tap_code}");
+    println!("Decode:    {}", tap_code_decode(&tap_code).unwrap());
+
     println!("\n--- Morse ---");
     let morse = morse_encode("sos ciao");
     println!("Encode:    {morse}");

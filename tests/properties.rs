@@ -136,6 +136,25 @@ fn polybius_roundtrip_holds_for_representable_text() {
 }
 
 #[test]
+fn tap_code_roundtrip_holds_for_representable_text() {
+    let alphabet: Vec<char> = "abcdefghijlmnopqrstuvwxyz".chars().collect();
+    let mut rng = Rng::new(0x7A90);
+
+    for _ in 0..128 {
+        let words: Vec<String> = (0..=rng.below(3))
+            .map(|_| rng.word(12, &alphabet))
+            .collect();
+        let text = words.join(" ");
+        let encoded = tap_code_encode(&text);
+
+        assert_eq!(
+            tap_code_decode(&encoded).unwrap(),
+            text.split_whitespace().collect::<Vec<_>>().join(" ")
+        );
+    }
+}
+
+#[test]
 fn morse_roundtrip_holds_for_supported_characters() {
     let alphabet: Vec<char> = "abcdefghijklmnopqrstuvwxyz0123456789.,:?=-()\"/@!'"
         .chars()
@@ -168,6 +187,8 @@ fn ciphers_do_not_panic_on_arbitrary_unicode() {
         let _ = affine_crypt(&text, (5, 8)).unwrap();
         let _ = polybius_encode(&text);
         let _ = nihilist_crypt(&text, "key").unwrap();
+        let _ = tap_code_encode(&text);
+        let _ = tap_code_decode(&text);
         let _ = morse_encode(&text);
         let encrypted = playfair_crypt(&text, "key").unwrap();
         let _ = playfair_decrypt(&encrypted, "key").unwrap();
