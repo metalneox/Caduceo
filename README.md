@@ -68,32 +68,6 @@ assert_eq!(encrypted, "swia");
 assert_eq!(key.decrypt(&encrypted), "ciao");
 ```
 
-### Tap code
-
-The tap code uses the standard 5×5 Polybius square, where `c` and `k` share a
-cell:
-
-```text
-   1   2   3   4   5
-1  A   B  C/K  D   E
-2  F   G   H   I   J
-3  L   M   N   O   P
-4  Q   R   S   T   U
-5  V   W   X   Y   Z
-```
-
-Each letter is two groups of taps (its row and column), written with dots:
-
-```rust
-use caduceo::prelude::*;
-
-let encoded = tap_code_encode("ciao");
-assert_eq!(encoded, ". ... / .. .... / . . / ... ....");
-assert_eq!(tap_code_decode(&encoded).unwrap(), "ciao");
-```
-
-Letters are separated by `/` and words by `//`.
-
 ## Design principles
 
 - **Dependency-free** — only the Rust standard library.
