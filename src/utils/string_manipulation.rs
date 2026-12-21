@@ -57,7 +57,6 @@ pub fn remove_whitespace(text: &str) -> String {
 /// assert_eq!(roman_to_int("IV".to_string()), 4);
 /// assert_eq!(roman_to_int("MCMXCIV".to_string()), 1994);
 /// ```
-
 pub fn roman_to_int(s: String) -> i32 {
     fn value(b: u8) -> Option<i32> {
         match b {
