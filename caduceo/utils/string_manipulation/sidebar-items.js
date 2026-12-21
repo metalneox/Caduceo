@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["brackets_are_balanced","remove_whitespace"]};
+window.SIDEBAR_ITEMS = {"fn":["brackets_are_balanced","remove_whitespace","roman_to_int"]};
